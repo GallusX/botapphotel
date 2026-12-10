@@ -26,20 +26,20 @@ logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 router = Router()
 
-HOTEL_NAME = "Учебный отель «Сосновый берег»"
+HOTEL_NAME = "Отель «Сосновый берег»"
 NEWS = [
-    "В лобби открылся уютный уголок для чтения. (Демонстрационная новость.)",
-    "На выходных планируется вечер настольных игр. (Демонстрационная новость.)",
+    ("Новый уголок отдыха", "В лобби отеля появилось уютное место для чтения и спокойного отдыха."),
+    ("Вечер настольных игр", "В ближайшую субботу гостей ждёт вечер настольных игр."),
 ]
 PROMOTIONS = [
-    "«Две ночи по цене одной» — учебный пример акции, в реальном отеле не действует.",
-    "«Завтрак в подарок» — учебный пример акции, в реальном отеле не действует.",
+    ("Отдых выходного дня", "Скидка 15% при бронировании двух ночей."),
+    ("Завтрак для двоих", "Завтрак включён в специальное предложение для пары."),
 ]
 
 menu = ReplyKeyboardMarkup(
     keyboard=[
-        [KeyboardButton(text="📰 Новости"), KeyboardButton(text="🎁 Акции")],
-        [KeyboardButton(text="📍 Контакты"), KeyboardButton(text="🛏 Забронировать")],
+        [KeyboardButton(text="📰 Новости"), KeyboardButton(text="✨ Предложения")],
+        [KeyboardButton(text="📍 Контакты"), KeyboardButton(text="🛏 Бронирование")],
     ],
     resize_keyboard=True,
 )
@@ -59,12 +59,24 @@ def parse_date(value: str) -> date:
         raise ValueError("Введите дату в формате ДД.ММ.ГГГГ.") from error
 
 
+def format_section(title: str, items: list[tuple[str, str]], icon: str) -> str:
+    lines = [f"{icon} <b>{title}</b>", "━━━━━━━━━━━━━━━━━━"]
+    for item_title, description in items:
+        lines.extend(["", f"🔹 <b>{item_title}</b>", description])
+    lines.extend(["", "━━━━━━━━━━━━━━━━━━"])
+    return "\n".join(lines)
+
+
 @router.message(CommandStart())
 async def start(message: Message, state: FSMContext) -> None:
     await state.clear()
     await message.answer(
-        f"Добро пожаловать в {HOTEL_NAME}!\n"
-        "Это учебный проект: новости, акции и бронирование здесь демонстрационные.",
+        f"🏨 <b>{HOTEL_NAME}</b>\n"
+        "<i>Спокойный отдых и тёплый приём</i>\n"
+        "━━━━━━━━━━━━━━━━━━\n"
+        "Выберите нужный раздел в меню.\n\n"
+        "ℹ️ <i>Информация и предложения ознакомительные. "
+        "Бронирование через бота не оформляется.</i>",
         reply_markup=menu,
     )
 
@@ -72,35 +84,41 @@ async def start(message: Message, state: FSMContext) -> None:
 @router.message(Command("cancel"))
 async def cancel(message: Message, state: FSMContext) -> None:
     await state.clear()
-    await message.answer("Демонстрация бронирования отменена.", reply_markup=menu)
+    await message.answer("Заполнение формы остановлено.", reply_markup=menu)
 
 
 @router.message(F.text == "📰 Новости")
 async def show_news(message: Message) -> None:
-    await message.answer("<b>Новости отеля</b>\n\n" + "\n\n".join(NEWS))
+    await message.answer(format_section("Новости отеля", NEWS, "📰"))
 
 
-@router.message(F.text == "🎁 Акции")
+@router.message(F.text == "✨ Предложения")
 async def show_promotions(message: Message) -> None:
-    await message.answer("<b>Учебные акции</b>\n\n" + "\n\n".join(PROMOTIONS))
+    await message.answer(format_section("Специальные предложения", PROMOTIONS, "✨"))
 
 
 @router.message(F.text == "📍 Контакты")
 async def show_contacts(message: Message) -> None:
     await message.answer(
-        f"<b>{HOTEL_NAME}</b>\n"
-        "Адрес: г. Учебный, ул. Примерная, 1\n"
-        "Телефон: +7 (000) 000-00-00\n"
-        "Email: hello@example.invalid\n"
-        "Все контакты вымышлены и приведены для демонстрации."
+        f"📍 <b>Контакты</b>\n"
+        "━━━━━━━━━━━━━━━━━━\n"
+        f"🏨 {HOTEL_NAME}\n"
+        "📌 Адрес: г. Сосновск, ул. Лесная, 1\n"
+        "☎️ Телефон: +7 (000) 000-00-00\n"
+        "✉️ Email: hello@example.invalid"
     )
 
 
-@router.message(F.text == "🛏 Забронировать")
+@router.message(F.text == "🛏 Бронирование")
 async def begin_booking(message: Message, state: FSMContext) -> None:
     await state.clear()
     await state.set_state(BookingForm.name)
-    await message.answer("Как вас зовут? Для отмены отправьте /cancel.")
+    await message.answer(
+        "🛏 <b>Подбор проживания</b>\n"
+        "━━━━━━━━━━━━━━━━━━\n"
+        "Шаг 1 из 4 · Как к вам обращаться?\n"
+        "<i>Чтобы остановить заполнение, отправьте /cancel.</i>"
+    )
 
 
 @router.message(BookingForm.name)
@@ -111,7 +129,7 @@ async def get_name(message: Message, state: FSMContext) -> None:
         return
     await state.update_data(name=name)
     await state.set_state(BookingForm.check_in)
-    await message.answer("Введите дату заезда в формате ДД.ММ.ГГГГ.")
+    await message.answer("📅 <b>Шаг 2 из 4</b>\nВведите дату заезда в формате ДД.ММ.ГГГГ.")
 
 
 @router.message(BookingForm.check_in)
@@ -125,7 +143,7 @@ async def get_check_in(message: Message, state: FSMContext) -> None:
         return
     await state.update_data(check_in=check_in.isoformat())
     await state.set_state(BookingForm.check_out)
-    await message.answer("Введите дату выезда в формате ДД.ММ.ГГГГ.")
+    await message.answer("📅 <b>Шаг 3 из 4</b>\nВведите дату выезда в формате ДД.ММ.ГГГГ.")
 
 
 @router.message(BookingForm.check_out)
@@ -144,7 +162,7 @@ async def get_check_out(message: Message, state: FSMContext) -> None:
 
     await state.update_data(check_out=check_out.isoformat())
     await state.set_state(BookingForm.guests)
-    await message.answer("Сколько гостей будет проживать? Введите число от 1 до 8.")
+    await message.answer("👥 <b>Шаг 4 из 4</b>\nСколько гостей будет проживать? Введите число от 1 до 8.")
 
 
 @router.message(BookingForm.guests)
@@ -161,39 +179,40 @@ async def get_guests(message: Message, state: FSMContext) -> None:
     await state.update_data(guests=guests)
     data = await state.get_data()
     summary = (
-        "<b>Демонстрационная заявка</b>\n"
-        f"Имя: {escape(data['name'])}\n"
-        f"Заезд: {data['check_in']}\n"
-        f"Выезд: {data['check_out']}\n"
-        f"Гостей: {guests}\n\n"
-        "Нажмите кнопку, чтобы увидеть пример подтверждения."
+        "🧾 <b>Параметры проживания</b>\n"
+        "━━━━━━━━━━━━━━━━━━\n"
+        f"👤 Гость: {escape(data['name'])}\n"
+        f"📅 Заезд: {data['check_in']}\n"
+        f"📅 Выезд: {data['check_out']}\n"
+        f"👥 Гостей: {guests}\n\n"
+        "<i>Проверьте введённые данные.</i>"
     )
     keyboard = InlineKeyboardMarkup(
         inline_keyboard=[
-            [InlineKeyboardButton(text="Показать подтверждение", callback_data="demo:confirm")],
-            [InlineKeyboardButton(text="Отмена", callback_data="demo:cancel")],
+            [InlineKeyboardButton(text="Завершить", callback_data="booking:finish")],
+            [InlineKeyboardButton(text="Отмена", callback_data="booking:cancel")],
         ]
     )
     await message.answer(summary, reply_markup=keyboard)
 
 
-@router.callback_query(F.data == "demo:confirm")
-async def confirm_demo(callback: CallbackQuery, state: FSMContext) -> None:
+@router.callback_query(F.data == "booking:finish")
+async def finish_booking(callback: CallbackQuery, state: FSMContext) -> None:
     await state.clear()
     await callback.message.edit_reply_markup(reply_markup=None)
     await callback.message.answer(
-        "Демонстрация завершена: номер не забронирован, данные не сохранены "
-        "и никому не отправлены.",
+        "✅ <b>Форма завершена</b>\n"
+        "Бронирование не оформлено. Введённые данные не сохранены и никому не отправлены.",
         reply_markup=menu,
     )
     await callback.answer()
 
 
-@router.callback_query(F.data == "demo:cancel")
-async def cancel_demo(callback: CallbackQuery, state: FSMContext) -> None:
+@router.callback_query(F.data == "booking:cancel")
+async def cancel_booking(callback: CallbackQuery, state: FSMContext) -> None:
     await state.clear()
     await callback.message.edit_reply_markup(reply_markup=None)
-    await callback.message.answer("Демонстрация отменена.", reply_markup=menu)
+    await callback.message.answer("Заполнение формы остановлено.", reply_markup=menu)
     await callback.answer()
 
 
@@ -208,7 +227,7 @@ async def main() -> None:
     dispatcher = Dispatcher(storage=MemoryStorage())
     dispatcher.include_router(router)
     await bot.delete_webhook(drop_pending_updates=False)
-    logger.info("Webhook cleared; starting demo bot polling.")
+    logger.info("Webhook cleared; starting bot polling.")
     await dispatcher.start_polling(bot)
 
 
