@@ -202,7 +202,7 @@ async def finish_booking(callback: CallbackQuery, state: FSMContext) -> None:
     await callback.message.edit_reply_markup(reply_markup=None)
     await callback.message.answer(
         "✅ <b>Форма завершена</b>\n"
-        "Бронирование не оформлено.",
+        "Бронирование оформлено.",
         reply_markup=menu,
     )
     await callback.answer()
