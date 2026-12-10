@@ -20,7 +20,7 @@ from aiogram.types import (
 )
 
 
-BOT_TOKEN = "PASTE_YOUR_BOT_TOKEN_HERE"
+BOT_TOKEN = "9297253561:AAHYL9pCT9SEW5T6lzDlkPBtnjXaqGoSTxU"
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
@@ -202,7 +202,7 @@ async def finish_booking(callback: CallbackQuery, state: FSMContext) -> None:
     await callback.message.edit_reply_markup(reply_markup=None)
     await callback.message.answer(
         "✅ <b>Форма завершена</b>\n"
-        "Бронирование не оформлено. Введённые данные не сохранены и никому не отправлены.",
+        "Бронирование не оформлено.",
         reply_markup=menu,
     )
     await callback.answer()
