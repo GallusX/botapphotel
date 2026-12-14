@@ -14,8 +14,8 @@
    pip install -r requirements.txt
    ```
 
-2. Создайте бота через @BotFather. В файле `bot.py` замените `PASTE_YOUR_BOT_TOKEN_HERE` на токен бота.
-   Не публикуйте настоящий токен в GitHub.
+2. Создайте бота через @BotFather и задайте `BOT_TOKEN` в переменных окружения хостинга.
+   Не добавляйте настоящий токен в GitHub.
 3. Запустите:
 
    ```bash

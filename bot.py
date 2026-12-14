@@ -1,5 +1,6 @@
 import asyncio
 import logging
+import os
 from datetime import date, datetime
 from html import escape
 
@@ -20,7 +21,7 @@ from aiogram.types import (
 )
 
 
-BOT_TOKEN = "9297253561:AAHYL9pCT9SEW5T6lzDlkPBtnjXaqGoSTxU"
+BOT_TOKEN = os.getenv("BOT_TOKEN", "").strip()
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
@@ -75,7 +76,8 @@ async def start(message: Message, state: FSMContext) -> None:
         "<i>Спокойный отдых и тёплый приём</i>\n"
         "━━━━━━━━━━━━━━━━━━\n"
         "Выберите нужный раздел в меню.\n\n"
-        "ℹ️ <i>Информация и предложения ознакомительные. ",
+        "ℹ️ <i>Информация и предложения ознакомительные. "
+        "Бронирование через бота не оформляется.</i>",
         reply_markup=menu,
     )
 
@@ -218,8 +220,8 @@ async def cancel_booking(callback: CallbackQuery, state: FSMContext) -> None:
 
 
 async def main() -> None:
-    if BOT_TOKEN == "PASTE_YOUR_BOT_TOKEN_HERE":
-        raise RuntimeError("В bot.py замените BOT_TOKEN на токен, полученный у @BotFather.")
+    if not BOT_TOKEN:
+        raise RuntimeError("Задайте BOT_TOKEN в переменных окружения хостинга.")
 
     bot = Bot(
         token=BOT_TOKEN,
