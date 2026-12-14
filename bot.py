@@ -90,12 +90,12 @@ async def cancel(message: Message, state: FSMContext) -> None:
 
 @router.message(F.text == "📰 Тарифы бронирования")
 async def show_news(message: Message) -> None:
-    await message.answer(format_section("Тарифы бронирования:", NEWS, "📰"))
+    await message.answer("Тарифы бронирования:", NEWS, "📰")
 
 
 @router.message(F.text == "✨ Акции и промокоды")
 async def show_promotions(message: Message) -> None:
-    await message.answer(format_section("Акции и промокоды", PROMOTIONS, "✨"))
+    await message.answer("Акции и промокоды", PROMOTIONS, "✨")
 
 
 @router.message(F.text == "📍 Контакты")
