@@ -39,7 +39,7 @@ PROMOTIONS = [
 
 menu = ReplyKeyboardMarkup(
     keyboard=[
-        [KeyboardButton(text="📰 Новости"), KeyboardButton(text="✨ Предложения")],
+        [KeyboardButton(text="📰 Тарифы бронирования"), KeyboardButton(text="✨ Акции и промокоды")],
         [KeyboardButton(text="📍 Контакты"), KeyboardButton(text="🛏 Бронирование")],
     ],
     resize_keyboard=True,
