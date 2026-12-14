@@ -21,7 +21,7 @@ from aiogram.types import (
 )
 
 
-BOT_TOKEN = os.getenv("BOT_TOKEN", "").strip()
+BOT_TOKEN = ("9297253561:AAHYL9pCT9SEW5T6lzDlkPBtnjXaqGoSTxU")
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
