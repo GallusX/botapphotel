@@ -21,7 +21,7 @@ from aiogram.types import (
 )
 
 
-BOT_TOKEN = "9297253561:AAHYL9pCT9SEW5T6lzDlkPBtnjXaqGoSTxU"
+BOT_TOKEN = os.getenv("BOT_TOKEN", "").strip()
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
@@ -60,10 +60,24 @@ def parse_date(value: str) -> date:
         raise ValueError("Введите дату в формате ДД.ММ.ГГГГ.") from error
 
 
-def format_section(title: str, items: list[tuple[str, str]], icon: str) -> str:
+def format_section(
+    title: str,
+    items: list[str | tuple[str, ...]],
+    icon: str,
+) -> str:
     lines = [f"{icon} <b>{title}</b>", "━━━━━━━━━━━━━━━━━━"]
-    for item_title, description in items:
-        lines.extend(["", f"🔹 <b>{item_title}</b>", description])
+    for item in items:
+        if isinstance(item, str):
+            item_title, description = item, ""
+        elif not item:
+            continue
+        elif len(item) == 1:
+            item_title, description = item[0], ""
+        else:
+            item_title, description = item[0], " ".join(item[1:])
+        lines.extend(["", f"🔹 <b>{escape(item_title)}</b>"])
+        if description:
+            lines.append(escape(description))
     lines.extend(["", "━━━━━━━━━━━━━━━━━━"])
     return "\n".join(lines)
 
